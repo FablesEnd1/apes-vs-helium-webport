@@ -88,38 +88,16 @@
   </button>
 
   <script src="TemplateData/UnityProgress.js"></script>
+  <script src="Build/UnityLoader.js"></script>
 
   <script>
-    // Two builds of the game live in Build/:
-    //  - AVHPort (main): the proper URP build. Trees/models use their colour
-    //    palette texture and in-game text uses the TextMeshPro SDF shader.
-    //    Needs WebGL 2.0.
-    //  - webglboii (fallback): a rebuild that also runs on WebGL 1.0, but lost
-    //    its render pipeline, palette texture and text shader, so models are
-    //    gray and text is blurry. Only used when WebGL 2.0 isn't available.
-    // Add ?build=old to the URL to force the fallback for testing.
+    // Build/webglboii.data.unityweb has been patched (see tools/data-patch/)
+    // so models use their colour palette and in-game text uses a real
+    // TextMeshPro shader.
     (function () {
-      function hasWebGL2() {
-        try {
-          return !!document.createElement("canvas").getContext("webgl2");
-        } catch (e) {
-          return false;
-        }
-      }
-
-      var forceOld = /[?&]build=old\b/.test(location.search);
-      var useMain = !forceOld && hasWebGL2();
-      var loaderSrc = useMain ? "Build/AVHPort.UnityLoader.js" : "Build/UnityLoader.js";
-      var buildJson = useMain ? "Build/AVHPort.json" : "Build/webglboii.json";
-
-      var script = document.createElement("script");
-      script.src = loaderSrc;
-      script.onload = function () {
-        window.unityInstance = UnityLoader.instantiate("unityContainer", buildJson, {
-          onProgress: UnityProgress
-        });
-      };
-      document.body.appendChild(script);
+      window.unityInstance = UnityLoader.instantiate("unityContainer", "Build/webglboii.json", {
+        onProgress: UnityProgress
+      });
     })();
 
     // Sharp rendering: Unity 2019 sizes its drawing buffer as
